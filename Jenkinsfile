@@ -61,21 +61,23 @@ pipeline {
                             }
                         }
 
-                        // Create a dynamic HTML file with basic build info
-                        def html = """<html>
+
+                                                // Create a dynamic HTML file with basic build info (safe result value)
+                                                def result = currentBuild?.currentResult ?: 'IN_PROGRESS'
+                                                def html = """<html>
 <head><meta charset=\"utf-8\"><title>Jenkins Build Info</title></head>
 <body>
-  <h1>Jenkins Build Info</h1>
-  <ul>
-    <li>Job: ${env.JOB_NAME}</li>
-    <li>Build: ${env.BUILD_NUMBER}</li>
-    <li>Result: ${currentBuild.currentResult}</li>
-    <li>Timestamp: ${new Date().toString()}</li>
-  </ul>
+    <h1>Jenkins Build Info</h1>
+    <ul>
+        <li>Job: ${env.JOB_NAME}</li>
+        <li>Build: ${env.BUILD_NUMBER}</li>
+        <li>Result: ${result}</li>
+        <li>Timestamp: ${new Date().toString()}</li>
+    </ul>
 </body>
 </html>"""
 
-                        writeFile file: 'jenkins-build-info.html', text: html
+                                                writeFile file: 'jenkins-build-info.html', text: html
 
                         // Print the dynamic HTML file so it appears in the Jenkins console log
                         if (isUnix()) {
@@ -85,8 +87,8 @@ pipeline {
                             bat 'echo ---- Jenkins dynamic HTML ---- & type jenkins-build-info.html'
                         }
 
-                        // Archive both files as build artifacts
-                        archiveArtifacts artifacts: 'practical/jenkins-info.html, practical/jenkins-build-info.html', fingerprint: true
+                        // Archive both files as build artifacts (paths are relative because we're in dir('practical'))
+                        archiveArtifacts artifacts: 'jenkins-info.html, jenkins-build-info.html', fingerprint: true, allowEmptyArchive: true
                     }
                 }
             }
